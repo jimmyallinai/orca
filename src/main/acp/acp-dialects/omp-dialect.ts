@@ -204,6 +204,10 @@ export const OMP_ACP_DIALECT: AcpDialect = {
   notification: ompFailureNotification,
   promptFailure: ompPromptFailure,
   authenticationRequired: reportsNoApiKey,
+  // session/load fails closed when the saved model's provider is signed out; a replacement
+  // session would discard the saved one before the user can sign back in and retry.
+  reopenRefusedKeepSession: (error) =>
+    errorDetails(error)?.startsWith('Could not restore model ') === true,
   // A timed-out cancel cleanup closes the session; later prompts get "Unsupported ACP session".
   sessionLost: (error, sessionId) => {
     const details = errorDetails(error)
